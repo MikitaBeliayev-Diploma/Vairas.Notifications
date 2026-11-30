@@ -8799,6 +8799,25 @@
           }
         }
       },
+      "EnrollmentPlanningInputsResponse": {
+        "required": [
+          "enrollmentId",
+          "missingItems"
+        ],
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "missingItems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "EnrollmentResponse": {
         "required": [
           "enrollmentId",
@@ -9774,6 +9793,12 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "enrollments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentPlanningInputsResponse"
             }
           }
         }

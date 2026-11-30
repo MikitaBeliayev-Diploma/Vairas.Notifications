@@ -6066,6 +6066,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "unmetPreferences": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
