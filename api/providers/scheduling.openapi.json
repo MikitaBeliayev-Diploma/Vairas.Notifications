@@ -11,13 +11,13 @@
     }
   ],
   "paths": {
-    "/api/v1/practical-lessons/booking-previews": {
+    "/api/v1/lessons/booking-previews": {
       "post": {
         "tags": [
           "AssistantPreviews"
         ],
         "summary": "Validate an exact practical booking without reserving or writing facts.",
-        "operationId": "previewPracticalBooking",
+        "operationId": "previewLessonBooking",
         "requestBody": {
           "content": {
             "application/json": {
@@ -88,13 +88,13 @@
         ]
       }
     },
-    "/api/v1/practical-lessons/{lessonId}/rescheduling-previews": {
+    "/api/v1/lessons/{lessonId}/rescheduling-previews": {
       "post": {
         "tags": [
           "AssistantPreviews"
         ],
         "summary": "Validate a move while excluding the lesson's existing reservations.",
-        "operationId": "previewPracticalRescheduling",
+        "operationId": "previewLessonRescheduling",
         "parameters": [
           {
             "name": "lessonId",
@@ -184,7 +184,7 @@
         ]
       }
     },
-    "/api/v1/practical-lessons/confirmed-bookings": {
+    "/api/v1/lessons/confirmed-bookings": {
       "post": {
         "tags": [
           "ConfirmedLessons"
@@ -278,7 +278,7 @@
         ]
       }
     },
-    "/api/v1/practical-lessons/confirmed-reschedulings": {
+    "/api/v1/lessons/confirmed-reschedulings": {
       "post": {
         "tags": [
           "ConfirmedLessons"
@@ -1543,96 +1543,6 @@
         ]
       }
     },
-    "/internal/v1/delegated/practical-lessons": {
-      "post": {
-        "tags": [
-          "Lessons"
-        ],
-        "summary": "Atomically reserve a practical lesson and all its resources.",
-        "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
-        "operationId": "createPracticalLessonDelegated",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Stable nonempty UUID; retry the exact command under the same identity.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLessonRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLessonRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLessonRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          }
-        },
-        "security": [
-          {
-            "workloadBearer": [ ]
-          }
-        ]
-      }
-    },
     "/api/v1/theory-lessons": {
       "post": {
         "tags": [
@@ -1718,96 +1628,6 @@
         "security": [
           {
             "bearerAuth": [ ]
-          }
-        ]
-      }
-    },
-    "/internal/v1/delegated/theory-lessons": {
-      "post": {
-        "tags": [
-          "Lessons"
-        ],
-        "summary": "Reserve a theory group, teacher and the exact participant roster.",
-        "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
-        "operationId": "createTheoryLessonDelegated",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Stable nonempty UUID; retry the exact command under the same identity.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLessonRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLessonRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLessonRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          }
-        },
-        "security": [
-          {
-            "workloadBearer": [ ]
           }
         ]
       }
@@ -2176,113 +1996,6 @@
         ]
       }
     },
-    "/internal/v1/delegated/lessons/{lessonId}/rescheduling": {
-      "post": {
-        "tags": [
-          "Lessons"
-        ],
-        "summary": "Replace the slot atomically; conflicts retain the original allocation.",
-        "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
-        "operationId": "rescheduleLessonDelegated",
-        "parameters": [
-          {
-            "name": "lessonId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "schoolId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Stable nonempty UUID; retry the exact command under the same identity.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RescheduleLessonRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RescheduleLessonRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/RescheduleLessonRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          }
-        },
-        "security": [
-          {
-            "workloadBearer": [ ]
-          }
-        ]
-      }
-    },
     "/api/v1/practical-lessons/{lessonId}/cancellation": {
       "post": {
         "tags": [
@@ -2491,113 +2204,6 @@
         "security": [
           {
             "bearerAuth": [ ]
-          }
-        ]
-      }
-    },
-    "/internal/v1/delegated/lessons/{lessonId}/cancellation": {
-      "post": {
-        "tags": [
-          "Lessons"
-        ],
-        "summary": "Cancel a scheduled lesson and release reservations with retained history.",
-        "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
-        "operationId": "cancelLessonDelegated",
-        "parameters": [
-          {
-            "name": "lessonId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "schoolId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Stable nonempty UUID; retry the exact command under the same identity.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CancelLessonRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CancelLessonRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CancelLessonRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          }
-        },
-        "security": [
-          {
-            "workloadBearer": [ ]
           }
         ]
       }
@@ -4243,113 +3849,6 @@
         "security": [
           {
             "bearerAuth": [ ]
-          }
-        ]
-      }
-    },
-    "/internal/v1/delegated/scheduling-requests/{requestId}/confirmations": {
-      "post": {
-        "tags": [
-          "Planning"
-        ],
-        "summary": "Revalidate and atomically reserve every lesson in an exact proposal.",
-        "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
-        "operationId": "confirmScheduleProposalDelegated",
-        "parameters": [
-          {
-            "name": "requestId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "schoolId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Stable nonempty UUID; retry the exact command under the same identity.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          },
-          "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
-          }
-        },
-        "security": [
-          {
-            "workloadBearer": [ ]
           }
         ]
       }
