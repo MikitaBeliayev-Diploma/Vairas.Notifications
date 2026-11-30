@@ -64,8 +64,9 @@ public sealed class DeliveryStore(NpgsqlDataSource source) : IDeliveryStore
             return await DatabaseExceptionTranslator.GuardAsync(() => db.Set<NotificationTemplate>()
                 .Where(x => x.SchoolId == school && x.Status == TemplateStatus.Active).ToArrayAsync(ct));
         }
+        // The row was stamped with the application clock on insert; never move updated_at backwards when the database clock lags it.
         public Task CancelObsoleteAsync(string context, Guid sourceId, long revision, bool all, CancellationToken ct) => Execute("""
-            UPDATE notifications.notification SET status='Cancelled',revision=revision+1,cancelled_at=clock_timestamp(),updated_at=clock_timestamp(),next_attempt_at=NULL
+            UPDATE notifications.notification SET status='Cancelled',revision=revision+1,cancelled_at=GREATEST(clock_timestamp(),updated_at),updated_at=GREATEST(clock_timestamp(),updated_at),next_attempt_at=NULL
             WHERE school_id=@s AND source_context=@context AND source_id=@source AND status='Pending' AND (source_revision<@revision OR @all)
             """, ct, ("s", school), ("context", context), ("source", sourceId), ("revision", revision), ("all", all));
         public async Task InsertAsync(NotificationSnapshot snapshot, NotificationDelivery delivery, string correlationId, CancellationToken ct)

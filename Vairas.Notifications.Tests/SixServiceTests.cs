@@ -126,7 +126,7 @@ public sealed class SixServiceTests
             var capture = notificationFactory.Capture;
             Assert.That(capture.Submissions, Is.EqualTo(3), "Only immediate messages are due; reminders remain queued.");
             // Revocation in the real UM store affects the next fresh contact/relationship read.
-            await SchoolEnvironment.Sql(env.UserOwner, $"UPDATE user_profile SET status='Inactive',revision=revision+1,updated_at=clock_timestamp() WHERE user_id='{env.Outsider.UserId}'");
+            await SchoolEnvironment.Sql(env.UserOwner, $"UPDATE user_profile SET status='Inactive',revision=revision+1,updated_at=GREATEST(clock_timestamp(),updated_at) WHERE user_id='{env.Outsider.UserId}'");
             var contact = await scope.ServiceProvider.GetRequiredService<INotificationOwners>().ContactAsync(env.Outsider.UserId, default); Assert.That(contact.Eligible, Is.False);
             // A public human token cannot invoke any new internal projection, even with a matching public audience.
             foreach (var (http, route) in new[]
