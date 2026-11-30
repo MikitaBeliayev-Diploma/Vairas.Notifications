@@ -5467,15 +5467,6 @@
               "$ref": "#/components/schemas/TimeWindow"
             }
           },
-          "preferences": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            }
-          },
           "expectedRevision": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
