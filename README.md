@@ -52,7 +52,7 @@ dotnet test Vairas.Notifications.slnx            # Docker required; broker tests
 ```
 
 API exports: `api/`. Extended notes, Azure/deployment material, validation reports and evidence:
-`../../Documentation/Backend/Vairas.Notifications/`.
+`../../Documentation/Communication/Api/notifications.openapi.yaml` (published contract) and `../../Documentation/Database/notifications/` (database).
 
 ## Tests and coverage
 
