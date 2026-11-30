@@ -16,6 +16,7 @@
         "tags": [
           "AssistantActor"
         ],
+        "summary": "Resolve the profile and role identifiers bound to an authenticated identity for the assistant.",
         "description": " Required workload scope and local client allowlist: profiles.binding.read.",
         "operationId": "readAssistantActorBinding",
         "requestBody": {
@@ -232,6 +233,7 @@
         ],
         "summary": "Read operational status using a permitted workload identity.",
         "description": " Required workload scope and local client allowlist: profiles.status.read.",
+        "operationId": "getUserStatus",
         "parameters": [
           {
             "name": "userId",
@@ -324,6 +326,7 @@
         ],
         "summary": "Read a minimal contact projection for a configured notification/document workload.",
         "description": " Required workload scope and local client allowlist: profiles.contact.read.",
+        "operationId": "getUserContact",
         "parameters": [
           {
             "name": "userId",
@@ -416,6 +419,7 @@
         ],
         "summary": "Resolve a global user to its role identifiers and current status, for deactivation reconciliation.",
         "description": " Required workload scope and local client allowlist: profiles.binding.read.",
+        "operationId": "getUserRoleProfiles",
         "parameters": [
           {
             "name": "userId",
@@ -508,6 +512,7 @@
         ],
         "summary": "Resolve a role identifier to its global user and active state.",
         "description": " Required workload scope and local client allowlist: profiles.binding.read.",
+        "operationId": "getProfileBinding",
         "parameters": [
           {
             "name": "kind",
@@ -608,6 +613,7 @@
         ],
         "summary": "Deactivate a global user using both platform-operator and workload authorization.",
         "description": " Required workload scope and local client allowlist: profiles.deactivate.",
+        "operationId": "deactivateUser",
         "parameters": [
           {
             "name": "userId",
@@ -759,6 +765,7 @@
         ],
         "summary": "Bootstrap an administrator after checking platform and school authority.",
         "description": " Required workload scope and local client allowlist: profiles.bootstrap.",
+        "operationId": "bootstrapAdministratorProfile",
         "parameters": [
           {
             "name": "userId",
@@ -1027,6 +1034,7 @@
           "Profiles"
         ],
         "summary": "Read the current user's global profile and role bindings.",
+        "operationId": "getMyProfile",
         "responses": {
           "200": {
             "description": "OK",
@@ -1105,6 +1113,7 @@
           "Profiles"
         ],
         "summary": "Create a profile bound to the authenticated identity.",
+        "operationId": "createMyProfile",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1233,6 +1242,7 @@
           "Profiles"
         ],
         "summary": "Replace personal information using the expected resource revision.",
+        "operationId": "replaceMyProfile",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1364,6 +1374,7 @@
         ],
         "summary": "Read the current user's global profile and role bindings.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "getMyProfileDelegated",
         "responses": {
           "200": {
             "description": "OK",
@@ -1444,6 +1455,7 @@
         ],
         "summary": "Create a profile bound to the authenticated identity.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "createMyProfileDelegated",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1584,6 +1596,7 @@
         ],
         "summary": "Replace personal information using the expected resource revision.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "replaceMyProfileDelegated",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1725,6 +1738,7 @@
           "Profiles"
         ],
         "summary": "Read a role profile; it does not establish school membership.",
+        "operationId": "getMyRoleProfile",
         "parameters": [
           {
             "name": "role",
@@ -1813,6 +1827,7 @@
           "Profiles"
         ],
         "summary": "Create or reuse a stable role profile after current authorization checks.",
+        "operationId": "createMyRoleProfile",
         "parameters": [
           {
             "name": "role",
@@ -1977,6 +1992,7 @@
         ],
         "summary": "Read a role profile; it does not establish school membership.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "getMyRoleProfileDelegated",
         "parameters": [
           {
             "name": "role",
@@ -2067,6 +2083,7 @@
         ],
         "summary": "Create or reuse a stable role profile after current authorization checks.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "createMyRoleProfileDelegated",
         "parameters": [
           {
             "name": "role",

@@ -3164,6 +3164,7 @@
         ],
         "summary": "Current School authorization, exact interval and roster for Scheduling.",
         "description": " Required scope: school.scheduling.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "readSchedulingSnapshot",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3320,6 +3321,7 @@
         ],
         "summary": "Current school membership and explicit special permission evidence.",
         "description": " Required scope: school.scheduling.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "readSchedulingAccess",
         "parameters": [
           {
             "name": "schoolId",
@@ -3474,6 +3476,7 @@
         ],
         "summary": "Authorize the exact School rule resource scope.",
         "description": " Required scope: school.scheduling.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "authorizeRuleScope",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3630,6 +3633,7 @@
         ],
         "summary": "Return the durable local decision for Scheduling finalize/abort reconciliation.",
         "description": " Required scope: school.coordination.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "getCoordinationDecision",
         "parameters": [
           {
             "name": "operationId",
@@ -3784,6 +3788,7 @@
           "SchoolPermissions"
         ],
         "summary": "Platform operator grants SchoolRuleOwner to an Administrator or Assessor to a Teacher.",
+        "operationId": "grantMembershipPermission",
         "parameters": [
           {
             "name": "schoolId",
@@ -3969,6 +3974,7 @@
           "SchoolPermissions"
         ],
         "summary": "Revoke an exact permission grant with an accountable reason.",
+        "operationId": "revokePermissionGrant",
         "parameters": [
           {
             "name": "schoolId",
@@ -4154,6 +4160,7 @@
           "SchoolPermissions"
         ],
         "summary": "Read only the caller's coordination outcome or a configured operator's scope.",
+        "operationId": "getActivationOperation",
         "parameters": [
           {
             "name": "schoolId",
@@ -4309,6 +4316,7 @@
           "SchoolPermissions"
         ],
         "summary": "Platform operator aborts only an intent with no local School commit; unknown Scheduling outcomes retain protection.",
+        "operationId": "abortActivationOperation",
         "parameters": [
           {
             "name": "schoolId",
@@ -4484,6 +4492,7 @@
           "SchoolPermissions"
         ],
         "summary": "Remove one group association through the same durable reservation protocol.",
+        "operationId": "removeEnrollmentFromGroup",
         "parameters": [
           {
             "name": "schoolId",
@@ -4979,7 +4988,6 @@
           "Schools"
         ],
         "summary": "Create enrollment. Uses durable Scheduling eligibility coordination.",
-        "description": " This build fails before effects with ACTIVATION_INTEGRATION_NOT_READY; it never reports a fabricated pending operation.",
         "operationId": "createEnrollment",
         "parameters": [
           {
@@ -7330,7 +7338,6 @@
           "Schools"
         ],
         "summary": "Assign group/programme. Requires Scheduling coordination and verified Learning programme applicability; missing integration is absent.",
-        "description": " This build fails before effects with ACTIVATION_INTEGRATION_NOT_READY; it never reports a fabricated pending operation.",
         "operationId": "assignEnrollmentGroup",
         "parameters": [
           {
@@ -7507,7 +7514,6 @@
           "Schools"
         ],
         "summary": "End enrollment. No lifecycle activation without Scheduling and completion evidence where required.",
-        "description": " This build fails before effects with ACTIVATION_INTEGRATION_NOT_READY; it never reports a fabricated pending operation.",
         "operationId": "endEnrollment",
         "parameters": [
           {
@@ -7684,7 +7690,6 @@
           "Schools"
         ],
         "summary": "End membership through durable Scheduling coordination and Learning authority invalidation.",
-        "description": " This build fails before effects with ACTIVATION_INTEGRATION_NOT_READY; it never reports a fabricated pending operation.",
         "operationId": "endMembership",
         "parameters": [
           {
@@ -7861,7 +7866,6 @@
           "Schools"
         ],
         "summary": "Assign a teacher to a group. Activation is unavailable without Scheduling coordination.",
-        "description": " This build fails before effects with ACTIVATION_INTEGRATION_NOT_READY; it never reports a fabricated pending operation.",
         "operationId": "assignTeacher",
         "parameters": [
           {
@@ -8038,7 +8042,6 @@
           "Schools"
         ],
         "summary": "Change school status through durable Scheduling coordination and Learning authority invalidation.",
-        "description": " This build fails before effects with ACTIVATION_INTEGRATION_NOT_READY; it never reports a fabricated pending operation.",
         "operationId": "changeSchoolStatus",
         "parameters": [
           {
@@ -8206,7 +8209,6 @@
           "Schools"
         ],
         "summary": "Change branch status through durable Scheduling coordination and Learning authority invalidation.",
-        "description": " This build fails before effects with ACTIVATION_INTEGRATION_NOT_READY; it never reports a fabricated pending operation.",
         "operationId": "changeBranchStatus",
         "parameters": [
           {

@@ -378,6 +378,7 @@
           "ConfirmedLessons"
         ],
         "summary": "Recover an existing command or durably fence its late execution; never dispatch a new command.",
+        "operationId": "resolveLessonAction",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1549,6 +1550,7 @@
         ],
         "summary": "Atomically reserve a practical lesson and all its resources.",
         "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
+        "operationId": "createPracticalLessonDelegated",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1727,6 +1729,7 @@
         ],
         "summary": "Reserve a theory group, teacher and the exact participant roster.",
         "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
+        "operationId": "createTheoryLessonDelegated",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -2180,6 +2183,7 @@
         ],
         "summary": "Replace the slot atomically; conflicts retain the original allocation.",
         "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
+        "operationId": "rescheduleLessonDelegated",
         "parameters": [
           {
             "name": "lessonId",
@@ -2498,6 +2502,7 @@
         ],
         "summary": "Cancel a scheduled lesson and release reservations with retained history.",
         "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
+        "operationId": "cancelLessonDelegated",
         "parameters": [
           {
             "name": "lessonId",
@@ -4249,6 +4254,7 @@
         ],
         "summary": "Revalidate and atomically reserve every lesson in an exact proposal.",
         "description": " Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.",
+        "operationId": "confirmScheduleProposalDelegated",
         "parameters": [
           {
             "name": "requestId",
