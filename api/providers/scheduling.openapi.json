@@ -2920,7 +2920,7 @@
         "tags": [
           "Lessons"
         ],
-        "summary": "List only the authenticated student's or assigned teacher's lessons.",
+        "summary": "List the authenticated student's or assigned teacher's own lessons; with scope \"school\" an administrator lists every lesson of the School.",
         "operationId": "getMyLessons",
         "parameters": [
           {
@@ -2945,6 +2945,13 @@
             "schema": {
               "type": "string",
               "format": "date-time"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
