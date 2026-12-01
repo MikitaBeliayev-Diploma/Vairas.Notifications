@@ -112,7 +112,9 @@ public sealed class NotificationService(INotificationStore store, TimeProvider c
     }
     private static void Fresh(NotificationActor actor, DateTimeOffset now)
     {
-        if (actor.ValidUntil <= now || actor.ValidUntil > now.AddSeconds(30)) throw new ServiceUnavailableException("AUTHORITY_EXPIRED");
+        // The authority is issued for 30 seconds from the same clock. One second of tolerance keeps a small backward step of that
+        // clock (time synchronisation) from being read as an authority that is valid for too long.
+        if (actor.ValidUntil <= now || actor.ValidUntil > now.AddSeconds(31)) throw new ServiceUnavailableException("AUTHORITY_EXPIRED");
     }
     private static void Id(Guid id) { if (id == Guid.Empty) throw NotificationErrors.Invalid(); }
 }

@@ -24,9 +24,17 @@ public sealed class BusinessAdmissionTests
         Assert.That(store.DatabaseClockReads, Is.Zero, "Authority TTL must not depend on another machine's clock.");
     }
 
+    [Test]
+    public async Task An_admission_issued_just_before_a_small_backward_clock_step_is_still_accepted()
+    {
+        // Issued for 30 seconds; the clock then stepped back by up to a second, so it looks valid for 31.
+        var school = Guid.NewGuid(); var service = new NotificationService(new EmptyStore(), new Clock());
+        var actor = new NotificationActor(school, Guid.NewGuid(), true, Now.AddSeconds(31), "verified");
+        Assert.That(await service.TemplatesAsync(school, actor, default), Is.Not.Null);
+    }
     [TestCase(-1)]
     [TestCase(0)]
-    [TestCase(31)]
+    [TestCase(32)]
     public void Expired_or_unbounded_admissions_are_denied(int seconds)
     {
         var school = Guid.NewGuid(); var service = new NotificationService(new EmptyStore(), new Clock());
