@@ -10215,6 +10215,16 @@
           "validUntil": {
             "type": "string",
             "format": "date-time"
+          },
+          "teacherUserIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
