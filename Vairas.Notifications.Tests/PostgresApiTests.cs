@@ -101,6 +101,27 @@ public sealed class PostgresApiTests
     }
 
     [Test]
+    public async Task A_school_keeps_one_text_per_event_and_audience_and_the_recipient_gets_the_closest_one()
+    {
+        // AC-027: learners and instructors may be worded differently; a text for everybody is the fallback.
+        var type = NotificationType.AssessmentFailed;
+        using var all = await fixture.SendAsync(HttpMethod.Post, Templates, new CreateTemplateRequest(type, "For everybody", "{{schoolName}} {{appLink}}"), Guid.NewGuid());
+        Assert.That((await Read<CommandResponse<TemplateResponse>>(all)).Resource.Audience, Is.EqualTo("All"));
+        using var teacher = await fixture.SendAsync(HttpMethod.Post, Templates, new CreateTemplateRequest(type, "For instructors", "{{schoolName}} {{appLink}}", "Teacher"), Guid.NewGuid());
+        Assert.That((await Read<CommandResponse<TemplateResponse>>(teacher)).Resource.Audience, Is.EqualTo("Teacher"));
+        using var duplicate = await fixture.SendAsync(HttpMethod.Post, Templates, new CreateTemplateRequest(type, "Second", "{{schoolName}} {{appLink}}", "Teacher"), Guid.NewGuid());
+        Assert.That((int)duplicate.StatusCode, Is.EqualTo(409));
+        using var unknown = await fixture.SendAsync(HttpMethod.Post, Templates, new CreateTemplateRequest(type, "Nobody", "{{schoolName}} {{appLink}}", "Parents"), Guid.NewGuid());
+        Assert.That((int)unknown.StatusCode, Is.EqualTo(400));
+        using var read = await fixture.Client.GetAsync(Templates);
+        var stored = (await Read<TemplateResponse[]>(read)).Where(x => x.Type == type && x.Status == TemplateStatus.Active)
+            .Select(x => new NotificationTemplate(school, x.TemplateId, x.Type, x.SubjectTemplate, x.BodyTemplate, x.Status, x.Revision, x.CreatedAt, x.UpdatedAt, x.Audience)).ToArray();
+        Assert.That(NotificationTemplate.For(stored, type, true)!.SubjectTemplate, Is.EqualTo("For instructors"));
+        Assert.That(NotificationTemplate.For(stored, type, false)!.SubjectTemplate, Is.EqualTo("For everybody"));
+        Assert.That(NotificationTemplate.For(stored, NotificationType.LessonReminder, false), Is.Null);
+    }
+
+    [Test]
     public async Task Cancellation_is_atomic_replayable_and_hides_private_content()
     {
         var id = Guid.NewGuid();
@@ -109,6 +130,13 @@ public sealed class PostgresApiTests
         using var status = await fixture.Client.GetAsync(route);
         Assert.That((await Read<NotificationStatusResponse>(status)).Status, Is.EqualTo(NotificationStatus.Pending));
         Assert.That(await status.Content.ReadAsStringAsync(), Does.Not.Contain("example.test").And.Not.Contain("Immutable"));
+        // AC-027: the administrator's list shows the delivery state, never the text or the address.
+        using var list = await fixture.Client.GetAsync($"/api/v1/schools/{school}/notifications?limit=10");
+        var listed = await Read<NotificationListItem[]>(list);
+        Assert.That(listed.Single(x => x.NotificationId == id).Status, Is.EqualTo(NotificationStatus.Pending));
+        Assert.That(await list.Content.ReadAsStringAsync(), Does.Not.Contain("example.test").And.Not.Contain("Immutable"));
+        using var earlier = await fixture.Client.GetAsync($"/api/v1/schools/{school}/notifications?before={Uri.EscapeDataString(listed.Min(x => x.ScheduledAt).ToString("O"))}");
+        Assert.That((await Read<NotificationListItem[]>(earlier)).Any(x => x.NotificationId == id), Is.False);
         var operation = Guid.NewGuid();
         using var cancelled = await fixture.SendAsync(HttpMethod.Post, route + "/cancel", new RevisionRequest(1), operation);
         Assert.That((await Read<CommandResponse<NotificationStatusResponse>>(cancelled)).Resource.Status, Is.EqualTo(NotificationStatus.Cancelled));
@@ -261,7 +289,7 @@ public sealed class PostgresApiTests
         Directory.CreateDirectory(Path.Combine(PostgresFixture.Root, "api"));
         await File.WriteAllTextAsync(Path.Combine(PostgresFixture.Root, "api/notifications.openapi.json"), json);
         using var parsed = JsonDocument.Parse(json);
-        Assert.That(parsed.RootElement.GetProperty("paths").EnumerateObject().Count(), Is.EqualTo(5));
+        Assert.That(parsed.RootElement.GetProperty("paths").EnumerateObject().Count(), Is.EqualTo(6));
         var schemas = parsed.RootElement.GetProperty("components").GetProperty("schemas");
         foreach (var (schemaName, propertyName) in new[] { ("CreateTemplateRequest", "type"), ("NotificationStatusResponse", "status"), ("TemplateResponse", "status") })
         {

@@ -74,6 +74,10 @@ public sealed class NotificationStore(NpgsqlDataSource dataSource) : INotificati
             return row is null ? null : new(school, row.NotificationId, row.RecipientUserId,
                 new(row.Status, row.Revision, row.AttemptCount, row.ScheduledAt, row.NextAttemptAt, row.SentAt, row.CancelledAt, row.FailureCode, row.UpdatedAt));
         }
+        public async Task<IReadOnlyList<NotificationListItem>> NotificationsAsync(int limit, DateTimeOffset? before, CancellationToken ct) =>
+            await DatabaseExceptionTranslator.GuardAsync(() => db.Set<NotificationDeliveryRow>().Where(x => x.SchoolId == school && (before == null || x.ScheduledAt < before))
+                .OrderByDescending(x => x.ScheduledAt).ThenByDescending(x => x.NotificationId).Take(limit)
+                .Select(x => new NotificationListItem(x.NotificationId, x.Type, x.RecipientUserId, x.Status, x.AttemptCount, x.ScheduledAt, x.SentAt, x.FailureCode, x.UpdatedAt)).ToArrayAsync(ct));
         public Task UpdateDeliveryAsync(Guid id, NotificationDelivery delivery, long expectedRevision, CancellationToken ct) => DatabaseExceptionTranslator.GuardAsync(async () =>
         {
             Writable();

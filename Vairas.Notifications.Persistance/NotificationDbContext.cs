@@ -25,6 +25,7 @@ internal sealed class NotificationDbContext(DbContextOptions<NotificationDbConte
         notifications.ToTable("notification", "notifications");
         notifications.HasKey(x => new { x.SchoolId, x.NotificationId });
         notifications.Property(x => x.Status).HasConversion<string>();
+        notifications.Property(x => x.Type).HasColumnName("notification_type").HasConversion<string>();
         foreach (var entity in model.Model.GetEntityTypes())
             foreach (var property in entity.GetProperties())
                 if (property.Name != nameof(NotificationTemplate.Type))

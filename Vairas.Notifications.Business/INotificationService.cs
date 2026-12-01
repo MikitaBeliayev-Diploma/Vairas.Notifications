@@ -9,6 +9,7 @@ public interface INotificationService
     Task<CommandResponse<TemplateResponse>> CreateTemplateAsync(Guid school, Guid operation, CreateTemplateRequest request, NotificationActor actor, CancellationToken ct);
     Task<CommandResponse<TemplateResponse>> UpdateTemplateAsync(Guid school, Guid template, Guid operation, UpdateTemplateRequest request, NotificationActor actor, CancellationToken ct);
     Task<CommandResponse<TemplateResponse>> ArchiveTemplateAsync(Guid school, Guid template, Guid operation, RevisionRequest request, NotificationActor actor, CancellationToken ct);
+    Task<IReadOnlyList<NotificationListItem>> ListAsync(Guid school, int limit, DateTimeOffset? before, NotificationActor actor, CancellationToken ct);
     Task<NotificationStatusResponse> StatusAsync(Guid school, Guid notification, NotificationActor actor, CancellationToken ct);
     Task<CommandResponse<NotificationStatusResponse>> CancelAsync(Guid school, Guid notification, Guid operation, RevisionRequest request, NotificationActor actor, CancellationToken ct);
 }

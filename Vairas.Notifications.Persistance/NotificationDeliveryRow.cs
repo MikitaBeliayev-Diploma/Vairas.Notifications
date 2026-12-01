@@ -8,6 +8,7 @@ internal sealed class NotificationDeliveryRow
     public Guid SchoolId { get; set; }
     public Guid NotificationId { get; set; }
     public Guid RecipientUserId { get; set; }
+    public NotificationType Type { get; set; }
     public NotificationStatus Status { get; set; }
     public long Revision { get; set; }
     public int AttemptCount { get; set; }

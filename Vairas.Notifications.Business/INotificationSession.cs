@@ -11,6 +11,7 @@ public interface INotificationSession : IAsyncDisposable
     Task InsertTemplateAsync(NotificationTemplate template, CancellationToken ct);
     Task UpdateTemplateAsync(NotificationTemplate template, long expectedRevision, CancellationToken ct);
     Task<StoredNotification?> NotificationAsync(Guid id, CancellationToken ct);
+    Task<IReadOnlyList<NotificationListItem>> NotificationsAsync(int limit, DateTimeOffset? before, CancellationToken ct) => Task.FromResult<IReadOnlyList<NotificationListItem>>([]);
     Task UpdateDeliveryAsync(Guid id, NotificationDelivery delivery, long expectedRevision, CancellationToken ct);
     Task<OperationReceipt?> ReceiptAsync(Guid operation, CancellationToken ct);
     Task InsertReceiptAsync(OperationReceipt receipt, CancellationToken ct);

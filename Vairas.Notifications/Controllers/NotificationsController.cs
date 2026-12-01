@@ -41,6 +41,11 @@ public sealed class NotificationsController(INotificationService service, INotif
         [FromHeader(Name = "Idempotency-Key")] Guid operation, CancellationToken ct) =>
         Ok(await service.ArchiveTemplateAsync(schoolId, templateId, operation, request, await actors.CreateAsync(HttpContext, schoolId, true, ct), ct));
 
+    /// <summary>List the school's recent notifications with their delivery state, newest first; no text and no address.</summary>
+    [HttpGet("notifications", Name = "listNotifications")]
+    public async Task<ActionResult<IReadOnlyList<NotificationListItem>>> List(Guid schoolId, int? limit, DateTimeOffset? before, CancellationToken ct) =>
+        Ok(await service.ListAsync(schoolId, limit ?? 50, before, await actors.CreateAsync(HttpContext, schoolId, true, ct), ct));
+
     /// <summary>Read status as the recipient or a current school administrator.</summary>
     [HttpGet("notifications/{notificationId:guid}", Name = "getNotificationStatus")]
     public async Task<ActionResult<NotificationStatusResponse>> Status(Guid schoolId, Guid notificationId, CancellationToken ct) =>

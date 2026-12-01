@@ -151,7 +151,7 @@ public sealed class NotificationWorkflow(IDeliveryStore store, INotificationOwne
         if (source.Kind == "Lesson" && source.EndsAt <= now) return;
         var scheduled = reminder ? source.StartsAt!.Value.AddMinutes(-options.ReminderMinutes) : now;
         if (reminder && scheduled <= now) return;
-        var template = templates.SingleOrDefault(x => x.Status == TemplateStatus.Active && x.Type == type);
+        var template = NotificationTemplate.For(templates, type, scope.TeacherUserIds?.Contains(contact.UserId) ?? false);
         var appLink = $"{options.ApplicationOrigin.TrimEnd('/')}/schools/{source.SchoolId:D}/{(source.Kind == "Lesson" ? "lessons" : "assessments")}/{source.SourceId:D}";
         var subject = template?.SubjectTemplate ?? type switch
         {

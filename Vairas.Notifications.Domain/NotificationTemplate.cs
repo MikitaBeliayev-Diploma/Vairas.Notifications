@@ -2,13 +2,21 @@ namespace Vairas.Notifications.Domain;
 
 public sealed record NotificationTemplate(Guid SchoolId, Guid TemplateId, NotificationType Type,
     string SubjectTemplate, string BodyTemplate, TemplateStatus Status, long Revision,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string Audience = "All")
 {
-    public static NotificationTemplate Create(Guid school, Guid id, NotificationType type, string subject, string body, DateTimeOffset now)
+    /// <summary>Who a text is for: every recipient, or only learners or only instructors.</summary>
+    public static readonly string[] Audiences = ["All", "Student", "Teacher"];
+    /// <summary>The text for one recipient: the one written for that audience, otherwise the one for everybody.</summary>
+    public static NotificationTemplate? For(IEnumerable<NotificationTemplate> templates, NotificationType type, bool teacher)
     {
-        if (school == Guid.Empty || id == Guid.Empty || !Enum.IsDefined(type)) throw new NotificationRuleException("VALIDATION_FAILED");
+        var active = templates.Where(x => x.Status == TemplateStatus.Active && x.Type == type).ToArray();
+        return active.SingleOrDefault(x => x.Audience == (teacher ? "Teacher" : "Student")) ?? active.SingleOrDefault(x => x.Audience == "All");
+    }
+    public static NotificationTemplate Create(Guid school, Guid id, NotificationType type, string subject, string body, DateTimeOffset now, string audience = "All")
+    {
+        if (school == Guid.Empty || id == Guid.Empty || !Enum.IsDefined(type) || !Audiences.Contains(audience)) throw new NotificationRuleException("VALIDATION_FAILED");
         NotificationRenderer.Validate(type, subject, body);
-        return new(school, id, type, subject, body, TemplateStatus.Active, 1, now, now);
+        return new(school, id, type, subject, body, TemplateStatus.Active, 1, now, now, audience);
     }
 
     public NotificationTemplate Update(string subject, string body, long expectedRevision, DateTimeOffset now)

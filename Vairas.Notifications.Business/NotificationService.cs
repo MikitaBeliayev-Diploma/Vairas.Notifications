@@ -30,7 +30,7 @@ public sealed class NotificationService(INotificationStore store, TimeProvider c
     public Task<CommandResponse<TemplateResponse>> CreateTemplateAsync(Guid school, Guid operation, CreateTemplateRequest request, NotificationActor actor, CancellationToken ct) =>
         Mutate(school, operation, operation, "CreateTemplate", request, actor, async (session, now) =>
         {
-            var template = NotificationTemplate.Create(school, operation, request.Type, request.SubjectTemplate, request.BodyTemplate, now);
+            var template = NotificationTemplate.Create(school, operation, request.Type, request.SubjectTemplate, request.BodyTemplate, now, request.Audience ?? "All");
             await session.InsertTemplateAsync(template, ct);
             return (Response(template), template.Revision);
         }, ct);
@@ -52,6 +52,16 @@ public sealed class NotificationService(INotificationStore store, TimeProvider c
             await session.UpdateTemplateAsync(updated, existing.Revision, ct);
             return (Response(updated), updated.Revision);
         }, ct);
+
+    /// <summary>AC-027: the school's recent notifications and their delivery state, newest first, for administrators.</summary>
+    public async Task<IReadOnlyList<NotificationListItem>> ListAsync(Guid school, int limit, DateTimeOffset? before, NotificationActor actor, CancellationToken ct)
+    {
+        if (limit is < 1 or > 100) throw NotificationErrors.Invalid();
+        RequireActor(school, actor, true);
+        await using var session = await store.OpenAsync(school, false, ct);
+        Fresh(actor, clock.GetUtcNow());
+        return await session.NotificationsAsync(limit, before, ct);
+    }
 
     public async Task<NotificationStatusResponse> StatusAsync(Guid school, Guid notification, NotificationActor actor, CancellationToken ct)
     {
@@ -102,7 +112,7 @@ public sealed class NotificationService(INotificationStore store, TimeProvider c
     }
 
     private static TemplateResponse Response(NotificationTemplate template) => new(template.TemplateId, template.Type, template.SubjectTemplate,
-        template.BodyTemplate, template.Status, template.Revision, template.CreatedAt, template.UpdatedAt);
+        template.BodyTemplate, template.Status, template.Revision, template.CreatedAt, template.UpdatedAt, template.Audience);
 
     private static void RequireActor(Guid school, NotificationActor actor, bool admin)
     {
