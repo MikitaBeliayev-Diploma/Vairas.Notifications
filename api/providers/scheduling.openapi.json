@@ -2420,6 +2420,91 @@
         ]
       }
     },
+    "/api/v1/lessons/{lessonId}/changes": {
+      "get": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Read the earlier states of a lesson: what it was before each move, cancellation, completion or correction.",
+        "operationId": "getLessonChanges",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "schoolId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LessonChangeResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LessonChangeResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LessonChangeResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "401": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "403": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "404": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "409": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "422": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "503": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/lessons/{lessonId}/actual-interval": {
       "patch": {
         "tags": [
@@ -4989,6 +5074,15 @@
             "items": {
               "$ref": "#/components/schemas/RecurrenceRequest"
             }
+          },
+          "issues": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -5252,6 +5346,75 @@
             ],
             "format": "int32",
             "default": 202
+          }
+        }
+      },
+      "LessonChangeResponse": {
+        "required": [
+          "revision",
+          "changedAt",
+          "previousStatus",
+          "previousStartsAt",
+          "previousEndsAt",
+          "previousTeacherId",
+          "previousVehicleId",
+          "previousBranchId",
+          "previousActualStart",
+          "previousActualEnd"
+        ],
+        "type": "object",
+        "properties": {
+          "revision": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previousStatus": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "previousStartsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previousEndsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previousTeacherId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previousVehicleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "previousBranchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previousActualStart": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "previousActualEnd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
