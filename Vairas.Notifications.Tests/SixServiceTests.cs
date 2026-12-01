@@ -143,7 +143,11 @@ public sealed class SixServiceTests
             using (var denied = await SchoolEnvironment.Send(env.Client, HttpMethod.Post, "/internal/v1/notifications/recipients", env.Target.Tokens.AccessToken,
                 new { schoolId = school, enrollmentIds = new[] { enrollment }, teacherId = teacher, kind = "Lesson" })) Assert.That(denied.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
             Assert.That(await scope.ServiceProvider.GetRequiredService<INotificationOwners>().SourceAsync("scheduling", Guid.NewGuid(), lessonId, default), Is.Null);
-            foreach (var (http, file) in new[] { (env.Auth, "authentication"), (env.Users, "user-management"), (env.Client, "school-management"), (env.Scheduling, "scheduling"), (env.Learning, "learning-tracking") })
+            // School runs here without its Scheduling dependency, and its document then omits the success responses of the
+            // coordinated commands. That reduced document is not the provider contract, so the copy comes from the owner export.
+            var schoolContract = Path.Combine(PostgresFixture.Root, "../Vairas.SchoolManagement/api/school-management.openapi.json");
+            if (File.Exists(schoolContract)) { Directory.CreateDirectory(Path.Combine(PostgresFixture.Root, "api/providers")); File.Copy(schoolContract, Path.Combine(PostgresFixture.Root, "api/providers/school-management.openapi.json"), true); }
+            foreach (var (http, file) in new[] { (env.Auth, "authentication"), (env.Users, "user-management"), (env.Scheduling, "scheduling"), (env.Learning, "learning-tracking") })
             {
                 using var response = await http.GetAsync("/openapi/v1.json"); Assert.That(response.IsSuccessStatusCode, Is.True, await response.Content.ReadAsStringAsync());
                 Directory.CreateDirectory(Path.Combine(PostgresFixture.Root, "api/providers")); await File.WriteAllTextAsync(Path.Combine(PostgresFixture.Root, $"api/providers/{file}.openapi.json"), await response.Content.ReadAsStringAsync());
