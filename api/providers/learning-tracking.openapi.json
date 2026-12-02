@@ -1516,7 +1516,7 @@
         "tags": [
           "Journal"
         ],
-        "summary": "Dispute the current fact version, permanently closing its credit.",
+        "summary": "Dispute the current fact version while the caller has not confirmed it, permanently closing its credit.",
         "operationId": "disputePracticalRecord",
         "parameters": [
           {

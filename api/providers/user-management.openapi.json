@@ -139,7 +139,7 @@
           "DocumentProfile"
         ],
         "summary": "Read current name and profile revision without contacts or credentials.",
-        "description": " Required workload scope and local client allowlist: profiles.binding.read.",
+        "description": " Required workload scope and local client allowlist: profiles.documents.read.",
         "operationId": "getDocumentProfile",
         "parameters": [
           {
@@ -396,6 +396,134 @@
           },
           "503": {
             "description": "Owned database unavailable (DATABASE_UNAVAILABLE).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "WorkloadBearer": [ ]
+          }
+        ]
+      }
+    },
+    "/internal/v1/users/names": {
+      "post": {
+        "tags": [
+          "InternalProfiles"
+        ],
+        "summary": "Read display names and role identifiers of up to 500 users for a configured School workload. No contacts or credentials; unknown users are left out.",
+        "description": " Required workload scope and local client allowlist: profiles.names.read.",
+        "operationId": "listUserNames",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserNamesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserNamesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserNamesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonName"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonName"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON, required properties or command arguments (VALIDATION_FAILED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access policy or current business authority rejected (ACCESS_DENIED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Command identity, resource uniqueness or expected revision conflict; applicable codes depend on the command.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1852,6 +1980,42 @@
           }
         }
       },
+      "PersonName": {
+        "required": [
+          "userId",
+          "firstName",
+          "lastName",
+          "studentId",
+          "teacherId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teacherId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "ProfileKind": {
         "enum": [
           "Student",
@@ -1962,6 +2126,21 @@
           }
         },
         "description": "Minimal contact details; a contact address can be absent."
+      },
+      "UserNamesRequest": {
+        "required": [
+          "userIds"
+        ],
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
       },
       "UserProfileResult": {
         "required": [
