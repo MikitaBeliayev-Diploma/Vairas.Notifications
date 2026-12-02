@@ -9697,6 +9697,10 @@
           "evidenceRevalidation": {
             "type": "boolean",
             "default": false
+          },
+          "lessonInstructor": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
