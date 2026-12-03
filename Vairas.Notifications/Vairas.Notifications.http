@@ -37,6 +37,11 @@ Content-Type: application/json
 
 {"expectedRevision":2}
 
+### List recent notifications with delivery state, newest first (current school administrator; no text or address)
+GET {{baseUrl}}/api/v1/schools/{{schoolId}}/notifications?limit=20
+Authorization: Bearer {{token}}
+X-Correlation-ID: notifications-example-list
+
 ### Authorized status; 404 for absent or concealed notification
 GET {{baseUrl}}/api/v1/schools/{{schoolId}}/notifications/{{notificationId}}
 Authorization: Bearer {{token}}
