@@ -10549,6 +10549,16 @@
           "actorUserId": {
             "type": "string",
             "format": "uuid"
+          },
+          "ineligibleTeacherIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
