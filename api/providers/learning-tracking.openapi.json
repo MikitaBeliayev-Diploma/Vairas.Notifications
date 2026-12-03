@@ -3262,6 +3262,90 @@
             "bearerAuth": [ ]
           }
         ]
+      },
+      "get": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Read the whole readiness decision history of the enrollment (actor, time, decision, reason, basis, invalidation), newest first.",
+        "operationId": "listReadinessDecisions",
+        "parameters": [
+          {
+            "name": "enrollmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "schoolId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadinessDecisionHistoryItem"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadinessDecisionHistoryItem"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadinessDecisionHistoryItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "401": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "403": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "404": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "409": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "422": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "503": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          }
+        ]
       }
     },
     "/api/v1/student-trainings/{enrollmentId}/readiness": {
@@ -6326,6 +6410,79 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "ReadinessDecisionHistoryItem": {
+        "required": [
+          "decisionId",
+          "readinessId",
+          "definitionVersionId",
+          "programVersionId",
+          "evaluationId",
+          "decision",
+          "reason",
+          "actorId",
+          "decidedAt",
+          "authorityBasis",
+          "current",
+          "invalidatedAt",
+          "invalidationReason"
+        ],
+        "type": "object",
+        "properties": {
+          "decisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "readinessId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "definitionVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "programVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "evaluationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "authorityBasis": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "invalidatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "invalidationReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
