@@ -1,0 +1,8 @@
+# Only C# sources are formatted.
+*.csproj
+*.slnx
+*.props
+*.targets
+*.config
+*.Config
+*.xml
