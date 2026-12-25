@@ -1,99 +1,104 @@
-using System.Diagnostics;
-using System.Diagnostics.Metrics;
-using Microsoft.Extensions.Options;
-using Vairas.Notifications.Business;
-
 namespace Vairas.Notifications.Workers;
 
-public sealed class DeliveryWorker(
-    IServiceScopeFactory scopes,
-    IOptions<DeliveryOptions> optionsSettings,
-    ILogger<DeliveryWorker> logger
-) : BackgroundService
+/// <summary>Delivers the notifications that are due and reports how much work is waiting.</summary>
+public sealed class DeliveryWorker(IServiceScopeFactory scopes, DeliveryOptions options, ILogger<DeliveryWorker> logger)
+    : BackgroundService
 {
-    private readonly DeliveryOptions options = optionsSettings.Value;
-    private long pending,
-        unknown;
-    private double oldest;
+    /// <summary>How many notifications one iteration takes from the queue.</summary>
+    private const int BatchSize = 50;
 
-    protected override async Task ExecuteAsync(CancellationToken ct)
+    /// <summary>A notification whose delivery failed unexpectedly is tried again after this many seconds.</summary>
+    private const int DeferralSeconds = 30;
+
+    private long pending;
+    private long unknown;
+    private double oldestAgeSeconds;
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!options.Enabled)
         {
             return;
         }
 
-        _ = NotificationTelemetry.Meter.CreateObservableGauge("notifications.pending", () =>
+        _ = NotificationTelemetry.Meter.CreateObservableGauge(TelemetryConstants.PendingGauge, () =>
             Interlocked.Read(ref pending)
         );
-        _ = NotificationTelemetry.Meter.CreateObservableGauge("notifications.delivery_unknown", () =>
+        _ = NotificationTelemetry.Meter.CreateObservableGauge(TelemetryConstants.DeliveryUnknownGauge, () =>
             Interlocked.Read(ref unknown)
         );
-        _ = NotificationTelemetry.Meter.CreateObservableGauge("notifications.oldest_age_seconds", () =>
-            Volatile.Read(ref oldest)
+        _ = NotificationTelemetry.Meter.CreateObservableGauge(TelemetryConstants.OldestAgeGauge, () =>
+            Volatile.Read(ref oldestAgeSeconds)
         );
-        while (!ct.IsCancellationRequested)
+        while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                using var scope = scopes.CreateScope();
-                var store = scope.ServiceProvider.GetRequiredService<IDeliveryStore>();
-                var stats = await store.StatsAsync(ct);
-                Interlocked.Exchange(ref pending, stats.Pending);
-                Interlocked.Exchange(ref unknown, stats.Unknown);
-                Volatile.Write(ref oldest, stats.OldestAgeSeconds);
-                logger.LogInformation(
-                    "Notification backlog: {Pending} pending; {Unknown} unknown; {OverdueSeconds} overdue seconds",
-                    stats.Pending,
-                    stats.Unknown,
-                    stats.OldestAgeSeconds
-                );
-                foreach (var item in await store.DiscoverAsync(50, ct))
-                {
-                    using var activity = NotificationTelemetry.Activity.StartActivity("notification.process");
-                    activity?.SetTag("notification.id", item.NotificationId);
-                    try
-                    {
-                        await scope.ServiceProvider.GetRequiredService<INotificationWorkflow>().ProcessAsync(item, ct);
-                        NotificationTelemetry.Processed.Add(1);
-                        await using var read = await store.OpenAsync(item.SchoolId, ct);
-                        var current = await read.ReadAsync(item.NotificationId, ct);
-                        if (
-                            current?.Delivery.Status
-                            is Domain.NotificationStatus.Failed
-                                or Domain.NotificationStatus.DeliveryUnknown
-                        )
-                        {
-                            logger.LogWarning(
-                                "Notification requires investigation: {NotificationId}; status {DeliveryStatus}",
-                                item.NotificationId,
-                                current.Delivery.Status
-                            );
-                        }
-                    }
-                    catch (Exception e) when (!ct.IsCancellationRequested)
-                    {
-                        NotificationTelemetry.Errors.Add(1);
-                        logger.LogWarning(
-                            "Notification work deferred: {NotificationId}; exception type {ExceptionType}",
-                            item.NotificationId,
-                            e.GetType().Name
-                        );
-                        await using var tx = await store.OpenAsync(item.SchoolId, ct);
-                        await tx.DeferAsync(item.NotificationId, 30, ct);
-                        await tx.CommitAsync(ct);
-                    }
-                }
+                await RunIterationAsync(stoppingToken);
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            catch (Exception e) when (!stoppingToken.IsCancellationRequested)
+            {
+                logger.LogError(e, "Notification worker unavailable");
+            }
+
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(options.PollSeconds), stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }
-            catch (Exception e)
+        }
+    }
+
+    private async Task RunIterationAsync(CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var workQueue = scope.ServiceProvider.GetRequiredService<IWorkQueueRepository>();
+        var stats = await workQueue.GetStatsAsync(ct);
+        Interlocked.Exchange(ref pending, stats.Pending);
+        Interlocked.Exchange(ref unknown, stats.Unknown);
+        Volatile.Write(ref oldestAgeSeconds, stats.OldestAgeSeconds);
+        logger.LogInformation(
+            "Notification backlog: {Pending} pending; {Unknown} unknown; {OverdueSeconds} overdue seconds",
+            stats.Pending,
+            stats.Unknown,
+            stats.OldestAgeSeconds
+        );
+        foreach (var item in await workQueue.ListDueAsync(BatchSize, ct))
+        {
+            await ProcessAsync(item, workQueue, ct);
+        }
+    }
+
+    /// <summary>
+    /// Delivers one notification in a scope of its own. A failure puts the notification back for a later try, so
+    /// the other notifications are not held up.
+    /// </summary>
+    private async Task ProcessAsync(WorkItem item, IWorkQueueRepository workQueue, CancellationToken ct)
+    {
+        using var activity = NotificationTelemetry.Activity.StartActivity(TelemetryConstants.ProcessActivity);
+        activity?.SetTag(TelemetryConstants.NotificationIdTag, item.NotificationId);
+        try
+        {
+            using var scope = scopes.CreateScope();
+            var status = await scope.ServiceProvider.GetRequiredService<IDeliveryProcessor>().ProcessAsync(item, ct);
+            NotificationTelemetry.Processed.Add(1);
+            if (status is NotificationStatus.Failed or NotificationStatus.DeliveryUnknown)
             {
-                logger.LogError("Notification worker unavailable: {ExceptionType}", e.GetType().Name);
+                logger.LogWarning(
+                    "Notification requires investigation: {NotificationId}; status {DeliveryStatus}",
+                    item.NotificationId,
+                    status
+                );
             }
-            await Task.Delay(TimeSpan.FromSeconds(options.PollSeconds), ct);
+        }
+        catch (Exception e) when (!ct.IsCancellationRequested)
+        {
+            NotificationTelemetry.Errors.Add(1);
+            logger.LogWarning(e, "Notification work deferred: {NotificationId}", item.NotificationId);
+            await workQueue.DeferAsync(item, DeferralSeconds, ct);
         }
     }
 }

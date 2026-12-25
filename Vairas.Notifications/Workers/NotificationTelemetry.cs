@@ -1,18 +1,15 @@
-using System.Diagnostics;
-using System.Diagnostics.Metrics;
-using Microsoft.Extensions.Options;
-using Vairas.Notifications.Business;
-
 namespace Vairas.Notifications.Workers;
 
+/// <summary>The trace source and the counters of the workers.</summary>
 public static class NotificationTelemetry
 {
-    public const string Name = "Vairas.Notifications";
+    public const string Name = TelemetryConstants.ServiceName;
+
     public static readonly ActivitySource Activity = new(Name);
     public static readonly Meter Meter = new(Name);
-    public static readonly Counter<long> Processed = Meter.CreateCounter<long>("notifications.work.processed");
-    public static readonly Counter<long> Errors = Meter.CreateCounter<long>("notifications.work.errors");
-    public static readonly Counter<long> Events = Meter.CreateCounter<long>("notifications.events.applied");
-    public static readonly Counter<long> DeadLetters = Meter.CreateCounter<long>("notifications.events.dead_lettered");
-    public static readonly Counter<long> Deferrals = Meter.CreateCounter<long>("notifications.events.deferred");
+    public static readonly Counter<long> Processed = Meter.CreateCounter<long>(TelemetryConstants.ProcessedCounter);
+    public static readonly Counter<long> Errors = Meter.CreateCounter<long>(TelemetryConstants.ErrorsCounter);
+    public static readonly Counter<long> Events = Meter.CreateCounter<long>(TelemetryConstants.EventsCounter);
+    public static readonly Counter<long> DeadLetters = Meter.CreateCounter<long>(TelemetryConstants.DeadLettersCounter);
+    public static readonly Counter<long> Deferrals = Meter.CreateCounter<long>(TelemetryConstants.DeferralsCounter);
 }

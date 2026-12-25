@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 namespace Vairas.Notifications.Configuration.Options;
 
 public sealed class GmailOptionsValidator(IHostEnvironment environment) : IValidateOptions<GmailOptions>
@@ -26,6 +24,7 @@ public sealed class GmailOptionsValidator(IHostEnvironment environment) : IValid
                 return ValidateOptionsResult.Fail("Gmail API base URL must end with '/'.");
             }
         }
+
         if (
             options.Enabled
             && (

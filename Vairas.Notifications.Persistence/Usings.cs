@@ -1,0 +1,16 @@
+global using System.Reflection;
+global using System.Security.Cryptography;
+global using System.Text;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.EntityFrameworkCore.Storage;
+global using Microsoft.Extensions.DependencyInjection;
+global using Npgsql;
+global using Npgsql.NameTranslation;
+global using Vairas.Notifications.Business.Interfaces;
+global using Vairas.Notifications.Business.Models;
+global using Vairas.Notifications.Domain.Entities;
+global using Vairas.Notifications.Domain.Metadata;
+global using Vairas.Notifications.Persistence.DataAccess;
+global using Vairas.Notifications.Persistence.Repositories;

@@ -1,6 +1,3 @@
-using Microsoft.Extensions.Options;
-using Vairas.Notifications.Business;
-
 namespace Vairas.Notifications.Configuration.Options;
 
 public sealed class DeliveryOptionsValidator(IOptions<GmailOptions> gmail) : IValidateOptions<DeliveryOptions>

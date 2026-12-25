@@ -1,34 +1,40 @@
-using Npgsql;
-using Vairas.Notifications.Persistence;
-
 namespace Vairas.Notifications.Startup;
 
 /// <summary>Operator commands that run instead of the web host (`--initialize`, `--purge-content`, `--migrate`, `--grant-*`).</summary>
 public static class StartupCommands
 {
-    private const string MigrationConnectionVariable = "VAIRAS_MIGRATION_CONNECTION";
+    private const string InitializeArgument = "--initialize";
+    private const string PurgeContentArgument = "--purge-content";
+    private const string ApplyArgument = "--apply";
+    private const string MigrateArgument = "--migrate";
+    private const string GrantRuntimeArgument = "--grant-runtime";
+    private const string GrantWorkerArgument = "--grant-worker";
+    private const string RuntimeGrantsScript = "runtime-grants.sql";
+    private const string WorkerGrantsScript = "worker-grants.sql";
+    private const string ScriptDirectory = "database";
 
     /// <summary>Runs the requested command and returns true, or returns false when the web host should start.</summary>
     public static async Task<bool> TryRunAsync(string[] args)
     {
-        if (Has(args, "--initialize"))
+        if (Has(args, InitializeArgument))
         {
             await InitializeAsync();
         }
-        else if (Has(args, "--purge-content"))
+        else if (Has(args, PurgeContentArgument))
         {
-            await PurgeContentAsync(args);
+            await PurgeContentAsync(Has(args, ApplyArgument));
         }
-        else if (Has(args, "--migrate"))
+        else if (Has(args, MigrateArgument))
         {
-            await DatabaseMigrator.MigrateAsync(MigrationConnection());
+            await DatabaseMigrator.MigrateAsync(RequireMigrationConnection());
         }
-        else if (Has(args, "--grant-runtime") || Has(args, "--grant-worker"))
+        else if (Has(args, GrantWorkerArgument))
         {
-            await GrantAsync(
-                MigrationConnection(),
-                Has(args, "--grant-worker") ? "worker-grants.sql" : "runtime-grants.sql"
-            );
+            await GrantAsync(RequireMigrationConnection(), WorkerGrantsScript);
+        }
+        else if (Has(args, GrantRuntimeArgument))
+        {
+            await GrantAsync(RequireMigrationConnection(), RuntimeGrantsScript);
         }
         else
         {
@@ -38,20 +44,24 @@ public static class StartupCommands
         return true;
     }
 
-    private static bool Has(string[] args, string name) => args.Contains(name, StringComparer.Ordinal);
+    private static bool Has(string[] args, string name)
+    {
+        return args.Contains(name, StringComparer.Ordinal);
+    }
 
-    private static string MigrationConnection() =>
-        Environment.GetEnvironmentVariable(MigrationConnectionVariable)
-        ?? throw new InvalidOperationException("Supply VAIRAS_MIGRATION_CONNECTION.");
+    private static string RequireMigrationConnection()
+    {
+        return Environment.GetEnvironmentVariable(ConfigurationConstants.MigrationConnectionVariable)
+            ?? throw new InvalidOperationException($"Supply {ConfigurationConstants.MigrationConnectionVariable}.");
+    }
 
+    /// <summary>Creates the roles and the database, applies the migrations and grants both service roles their rights.</summary>
     private static async Task InitializeAsync()
     {
         var connectionString = await DatabaseProvisioning.ProvisionAsync();
         await DatabaseMigrator.MigrateAsync(connectionString);
-        foreach (var script in new[] { "runtime-grants.sql", "worker-grants.sql" })
-        {
-            await GrantAsync(connectionString, script);
-        }
+        await GrantAsync(connectionString, RuntimeGrantsScript);
+        await GrantAsync(connectionString, WorkerGrantsScript);
     }
 
     private static async Task GrantAsync(string connectionString, string script)
@@ -59,25 +69,26 @@ public static class StartupCommands
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(
-            await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "database", script)),
+            await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, ScriptDirectory, script)),
             connection
         );
         await command.ExecuteNonQueryAsync();
     }
 
-    private static async Task PurgeContentAsync(string[] args)
+    /// <summary>Counts the finished notifications whose text is due for removal and, when told to, removes it.</summary>
+    private static async Task PurgeContentAsync(bool apply)
     {
-        var connection = MigrationConnection();
-        if (!DateTimeOffset.TryParse(Environment.GetEnvironmentVariable("VAIRAS_RETENTION_BEFORE"), out var cutoff))
+        var connectionString = RequireMigrationConnection();
+        var supplied = Environment.GetEnvironmentVariable(ConfigurationConstants.RetentionBeforeVariable);
+        if (!DateTimeOffset.TryParse(supplied, out var cutoff))
         {
-            throw new InvalidOperationException("Supply VAIRAS_RETENTION_BEFORE.");
+            throw new InvalidOperationException($"Supply {ConfigurationConstants.RetentionBeforeVariable}.");
         }
 
-        var apply = Has(args, "--apply");
         var count = await ContentRetention.RunAsync(
-            connection,
+            connectionString,
             cutoff,
-            Environment.GetEnvironmentVariable("VAIRAS_RETENTION_REASON") ?? "",
+            Environment.GetEnvironmentVariable(ConfigurationConstants.RetentionReasonVariable) ?? "",
             apply
         );
         Console.WriteLine($"Terminal content rows: {count}; applied: {apply}.");

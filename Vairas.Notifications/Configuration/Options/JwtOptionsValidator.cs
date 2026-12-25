@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 namespace Vairas.Notifications.Configuration.Options;
 
 public sealed class JwtOptionsValidator : IValidateOptions<JwtOptions>
