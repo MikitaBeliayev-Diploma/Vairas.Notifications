@@ -9,6 +9,8 @@ public sealed class BrokerTests : SourceEventTestBase
 {
     private const string AppliedCounter = "notifications.events.applied";
     private const string DeadLetterCounter = "notifications.events.dead_lettered";
+    private const int LeftoverBatch = 50;
+    private static readonly TimeSpan LeftoverWait = TimeSpan.FromSeconds(3);
 
     private long acknowledged;
     private long quarantined;
@@ -55,9 +57,10 @@ public sealed class BrokerTests : SourceEventTestBase
             ConnectionString = connection!,
             MaxDeliveryCount = 3,
         };
+        await using var client = new ServiceBusClient(connection);
+        await DiscardLeftoversAsync(client, options);
         var worker = CreateWorker(options);
         await worker.StartAsync(default);
-        await using var client = new ServiceBusClient(connection);
         await using var sender = client.CreateSender(options.SchedulingTopic);
         var message = LessonEvent() with { CorrelationId = "broker-fixture" };
         try
@@ -148,6 +151,30 @@ public sealed class BrokerTests : SourceEventTestBase
         }
 
         Assert.Fail("Expected broker processing outcome was not observed.");
+    }
+
+    /// <summary>
+    /// Empties the subscription this test reads. A topic copies every message to each of its subscriptions, so a
+    /// test that used the same broker through another subscription has left its messages in this one.
+    /// </summary>
+    private static async Task DiscardLeftoversAsync(ServiceBusClient client, NotificationBusOptions options)
+    {
+        foreach (var topic in new[] { options.SchedulingTopic, options.LearningTopic })
+        {
+            foreach (var queue in new[] { SubQueue.None, SubQueue.DeadLetter })
+            {
+                await using var receiver = client.CreateReceiver(
+                    topic,
+                    options.Subscription,
+                    new() { SubQueue = queue, ReceiveMode = ServiceBusReceiveMode.ReceiveAndDelete }
+                );
+                IReadOnlyList<ServiceBusReceivedMessage> leftovers;
+                do
+                {
+                    leftovers = await receiver.ReceiveMessagesAsync(LeftoverBatch, LeftoverWait);
+                } while (leftovers.Count > 0);
+            }
+        }
     }
 
     /// <summary>The worker of the service under test, reading from the broker of the test.</summary>
