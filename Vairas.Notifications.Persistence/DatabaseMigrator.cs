@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Npgsql;
 
-namespace Vairas.Notifications.Persistance;
+namespace Vairas.Notifications.Persistence;
 
 /// <summary>Explicit, transactional, checksummed SQL migrations. Never invoked by normal API startup.</summary>
 public static class DatabaseMigrator

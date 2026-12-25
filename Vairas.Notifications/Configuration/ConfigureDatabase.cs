@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using Vairas.Notifications.Business;
 using Vairas.Notifications.Configuration.Options;
-using Vairas.Notifications.Persistance;
+using Vairas.Notifications.Persistence;
 
 namespace Vairas.Notifications.Configuration;
 

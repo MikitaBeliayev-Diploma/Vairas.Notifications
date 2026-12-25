@@ -4,7 +4,7 @@ using NpgsqlTypes;
 using Vairas.Notifications.Business;
 using Vairas.Notifications.Domain;
 
-namespace Vairas.Notifications.Persistance;
+namespace Vairas.Notifications.Persistence;
 
 public sealed class DeliveryStore(NpgsqlDataSource source) : IDeliveryStore
 {

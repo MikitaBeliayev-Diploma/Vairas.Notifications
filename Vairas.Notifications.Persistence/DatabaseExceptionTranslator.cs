@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Vairas.Notifications.Business;
 
-namespace Vairas.Notifications.Persistance;
+namespace Vairas.Notifications.Persistence;
 
 /// <summary>
 /// Translates Npgsql failures to application exceptions at the persistence boundary, so the API layer never classifies

@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace Vairas.Notifications.Persistance;
+namespace Vairas.Notifications.Persistence;
 
 /// <summary>Explicit migration-owner maintenance. Keep semantic receipts; remove terminal message content only.</summary>
 public static class ContentRetention

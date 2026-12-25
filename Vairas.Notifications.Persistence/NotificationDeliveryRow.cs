@@ -1,6 +1,6 @@
 using Vairas.Notifications.Domain;
 
-namespace Vairas.Notifications.Persistance;
+namespace Vairas.Notifications.Persistence;
 
 /// <summary>Public read/cancellation sessions select delivery metadata without message content.</summary>
 internal sealed class NotificationDeliveryRow

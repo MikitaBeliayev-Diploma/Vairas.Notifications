@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Npgsql;
 using Vairas.Notifications.Business;
-using Vairas.Notifications.Persistance;
+using Vairas.Notifications.Persistence;
 
 namespace Vairas.Notifications.Middleware;
 

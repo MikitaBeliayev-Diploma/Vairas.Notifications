@@ -1,4 +1,4 @@
-namespace Vairas.Notifications.Persistance;
+namespace Vairas.Notifications.Persistence;
 
 /// <summary>
 /// A database failure that is not a recognised, expected business outcome (for example an unexpected foreign-key or check

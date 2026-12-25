@@ -25,7 +25,7 @@ using Vairas.LearningTracking.Persistance;
 using Vairas.Notifications.Business;
 using Vairas.Notifications.Configuration.Options;
 using Vairas.Notifications.Integrations;
-using Vairas.Notifications.Persistance;
+using Vairas.Notifications.Persistence;
 using Vairas.Notifications.Workers;
 using Vairas.Scheduling.Persistance;
 using LD = Vairas.LearningTracking.Domain;

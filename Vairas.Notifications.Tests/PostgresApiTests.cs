@@ -6,7 +6,7 @@ using Npgsql;
 using NUnit.Framework;
 using Vairas.Notifications.Business;
 using Vairas.Notifications.Domain;
-using Vairas.Notifications.Persistance;
+using Vairas.Notifications.Persistence;
 
 namespace Vairas.Notifications.Tests;
 

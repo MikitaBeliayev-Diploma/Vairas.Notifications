@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Vairas.Notifications.Business;
 using Vairas.Notifications.Domain;
 
-namespace Vairas.Notifications.Persistance;
+namespace Vairas.Notifications.Persistence;
 
 /// <summary>Maps existing SQL-owned tables; native migrations remain authoritative.</summary>
 internal sealed class NotificationDbContext(DbContextOptions<NotificationDbContext> options) : DbContext(options)

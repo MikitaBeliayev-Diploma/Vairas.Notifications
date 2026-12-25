@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Vairas.Notifications.Business/Vairas.Notifications.Business.csproj" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <!-- The history table of every existing database records a migration under the name of its resource, and that
+         name starts with the old name of this project. The names stay as they were recorded; otherwise an existing
+         database would look as if no migration had ever been applied to it. -->
+    <EmbeddedResource Include="Migrations/*.sql" LogicalName="Vairas.Notifications.Persistance.Migrations.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

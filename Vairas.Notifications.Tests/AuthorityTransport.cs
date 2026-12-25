@@ -19,7 +19,7 @@ using Npgsql;
 using Testcontainers.PostgreSql;
 using Vairas.Notifications.Business;
 using Vairas.Notifications.Integrations;
-using Vairas.Notifications.Persistance;
+using Vairas.Notifications.Persistence;
 
 namespace Vairas.Notifications.Tests;
 

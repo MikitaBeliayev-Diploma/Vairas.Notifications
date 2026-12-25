@@ -12,7 +12,7 @@ attempt ledger and reconciliation of uncertain sends.
 | `Vairas.Notifications` | HTTP API: controllers, `Configuration/Configure*`, security, owner clients, delivery and inbox workers |
 | `Vairas.Notifications.Business` | Notification service, delivery workflow, contracts |
 | `Vairas.Notifications.Domain` | Notification entities |
-| `Vairas.Notifications.Persistance` | Npgsql stores, migrator, content retention |
+| `Vairas.Notifications.Persistence` | Npgsql stores, migrator, content retention |
 | `Vairas.Notifications.Tests` | NUnit tests (PostgreSQL via Testcontainers, optional broker tests) |
 
 ## Dependencies

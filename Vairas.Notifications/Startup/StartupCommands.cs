@@ -1,5 +1,5 @@
 using Npgsql;
-using Vairas.Notifications.Persistance;
+using Vairas.Notifications.Persistence;
 
 namespace Vairas.Notifications.Startup;
 
