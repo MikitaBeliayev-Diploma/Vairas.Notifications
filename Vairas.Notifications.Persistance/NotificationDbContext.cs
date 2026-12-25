@@ -27,8 +27,18 @@ internal sealed class NotificationDbContext(DbContextOptions<NotificationDbConte
         notifications.Property(x => x.Status).HasConversion<string>();
         notifications.Property(x => x.Type).HasColumnName("notification_type").HasConversion<string>();
         foreach (var entity in model.Model.GetEntityTypes())
+        {
             foreach (var property in entity.GetProperties())
+            {
                 if (property.Name != nameof(NotificationTemplate.Type))
-                    property.SetColumnName(System.Text.RegularExpressions.Regex.Replace(property.Name, "(?<=[a-z0-9])([A-Z])", "_$1").ToLowerInvariant());
+                {
+                    property.SetColumnName(
+                        System
+                            .Text.RegularExpressions.Regex.Replace(property.Name, "(?<=[a-z0-9])([A-Z])", "_$1")
+                            .ToLowerInvariant()
+                    );
+                }
+            }
+        }
     }
 }

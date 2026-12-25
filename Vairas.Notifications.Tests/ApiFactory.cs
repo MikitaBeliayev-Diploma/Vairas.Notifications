@@ -23,23 +23,34 @@ using Vairas.Notifications.Persistance;
 
 namespace Vairas.Notifications.Tests;
 
-public sealed class ApiFactory(PostgresFixture fixture, SecurityKey key) : WebApplicationFactory<NotificationsApi::Program>
+public sealed class ApiFactory(PostgresFixture fixture, SecurityKey key)
+    : WebApplicationFactory<NotificationsApi::Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["ConnectionStrings:Notifications"] = fixture.RuntimeConnection,
-            ["Authentication:Authority"] = "https://identity.test", ["Authentication:Issuer"] = "https://identity.test"
-        }));
+        builder.ConfigureAppConfiguration(
+            (_, configuration) =>
+                configuration.AddInMemoryCollection(
+                    new Dictionary<string, string?>
+                    {
+                        ["ConnectionStrings:Notifications"] = fixture.RuntimeConnection,
+                        ["Authentication:Authority"] = "https://identity.test",
+                        ["Authentication:Issuer"] = "https://identity.test",
+                    }
+                )
+        );
         builder.ConfigureTestServices(services =>
         {
-            services.RemoveAll<IDependencyTransport>(); services.AddSingleton<IDependencyTransport>(fixture.Authority);
+            services.RemoveAll<IDependencyTransport>();
+            services.AddSingleton<IDependencyTransport>(fixture.Authority);
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
-                var configuration = new OpenIdConnectConfiguration { Issuer = "https://identity.test" }; configuration.SigningKeys.Add(key);
-                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(configuration);
+                var configuration = new OpenIdConnectConfiguration { Issuer = "https://identity.test" };
+                configuration.SigningKeys.Add(key);
+                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(
+                    configuration
+                );
             });
         });
     }

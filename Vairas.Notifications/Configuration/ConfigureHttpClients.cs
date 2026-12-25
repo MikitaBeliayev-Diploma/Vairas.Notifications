@@ -8,7 +8,8 @@ public static class ConfigureHttpClients
     {
         services.AddHttpContextAccessor();
         services.AddTransient<DependencyCorrelationHandler>();
-        services.AddHttpClient("dependencies", client => client.Timeout = TimeSpan.FromSeconds(5))
+        services
+            .AddHttpClient("dependencies", client => client.Timeout = TimeSpan.FromSeconds(5))
             .AddHttpMessageHandler<DependencyCorrelationHandler>();
         services.AddHttpClient("gmail", client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddSingleton<IWorkloadTokens, WorkloadTokens>();

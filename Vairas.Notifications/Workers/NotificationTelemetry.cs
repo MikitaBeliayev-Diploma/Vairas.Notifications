@@ -1,10 +1,9 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
-using Vairas.Notifications.Business;
 using Microsoft.Extensions.Options;
+using Vairas.Notifications.Business;
 
 namespace Vairas.Notifications.Workers;
-
 
 public static class NotificationTelemetry
 {

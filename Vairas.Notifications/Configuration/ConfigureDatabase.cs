@@ -12,12 +12,17 @@ public static class ConfigureDatabase
 
     public static IServiceCollection AddNotificationDatabase(this IServiceCollection services)
     {
-        services.AddSingleton(provider => NpgsqlDataSource.Create(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.Notifications));
+        services.AddSingleton(provider =>
+            NpgsqlDataSource.Create(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.Notifications)
+        );
         services.AddScoped<INotificationStore, NotificationStore>();
         // The delivery worker connects with its own, separately granted database role.
         services.AddKeyedSingleton<NpgsqlDataSource>(DeliveryDataSource, (provider, _) =>
-            NpgsqlDataSource.Create(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.Delivery));
-        services.AddSingleton<IDeliveryStore>(provider => new DeliveryStore(provider.GetRequiredKeyedService<NpgsqlDataSource>(DeliveryDataSource)));
+            NpgsqlDataSource.Create(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.Delivery)
+        );
+        services.AddSingleton<IDeliveryStore>(provider => new DeliveryStore(
+            provider.GetRequiredKeyedService<NpgsqlDataSource>(DeliveryDataSource)
+        ));
         return services;
     }
 }

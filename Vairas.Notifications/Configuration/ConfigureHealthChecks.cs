@@ -7,7 +7,8 @@ public static class ConfigureHealthChecks
 {
     public static IServiceCollection AddServiceHealthChecks(this IServiceCollection services)
     {
-        services.AddHealthChecks()
+        services
+            .AddHealthChecks()
             .AddCheck<DatabaseReadiness>("database", tags: ["ready"])
             .AddCheck<WorkerReadiness>("worker", tags: ["ready"]);
         return services;
@@ -16,7 +17,10 @@ public static class ConfigureHealthChecks
     public static WebApplication MapServiceHealthChecks(this WebApplication app)
     {
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-        app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = registration => registration.Tags.Contains("ready") });
+        app.MapHealthChecks(
+            "/health/ready",
+            new HealthCheckOptions { Predicate = registration => registration.Tags.Contains("ready") }
+        );
         return app;
     }
 }
