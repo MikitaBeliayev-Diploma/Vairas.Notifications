@@ -3,5 +3,7 @@
   <Project Path="Vairas.Notifications.Business/Vairas.Notifications.Business.csproj" />
   <Project Path="Vairas.Notifications.Persistence/Vairas.Notifications.Persistence.csproj" />
   <Project Path="Vairas.Notifications/Vairas.Notifications.csproj" />
+  <Project Path="Vairas.Notifications.Domain.Tests/Vairas.Notifications.Domain.Tests.csproj" />
+  <Project Path="Vairas.Notifications.Business.Tests/Vairas.Notifications.Business.Tests.csproj" />
   <Project Path="Vairas.Notifications.Tests/Vairas.Notifications.Tests.csproj" />
 </Solution>
