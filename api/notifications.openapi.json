@@ -842,7 +842,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/NotificationListItem"
+                    "$ref": "#/components/schemas/NotificationListItemResponse"
                   }
                 }
               },
@@ -850,7 +850,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/NotificationListItem"
+                    "$ref": "#/components/schemas/NotificationListItemResponse"
                   }
                 }
               },
@@ -858,7 +858,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/NotificationListItem"
+                    "$ref": "#/components/schemas/NotificationListItemResponse"
                   }
                 }
               }
@@ -1282,7 +1282,8 @@
           "replayed": {
             "type": "boolean"
           }
-        }
+        },
+        "description": "Immutable successful command result; replay returns the original resource."
       },
       "CommandResponseOfTemplateResponse": {
         "required": [
@@ -1309,7 +1310,8 @@
           "replayed": {
             "type": "boolean"
           }
-        }
+        },
+        "description": "Immutable successful command result; replay returns the original resource."
       },
       "CreateTemplateRequest": {
         "required": [
@@ -1320,23 +1322,28 @@
         "type": "object",
         "properties": {
           "type": {
+            "description": "The kind of notification this template words.",
             "$ref": "#/components/schemas/NotificationType"
           },
           "subjectTemplate": {
-            "type": "string"
+            "type": "string",
+            "description": "The subject line, with placeholders."
           },
           "bodyTemplate": {
-            "type": "string"
+            "type": "string",
+            "description": "The text of the message, with placeholders."
           },
           "audience": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "All (default), Student or Teacher: who receives this wording."
           }
-        }
+        },
+        "description": "Create an active school template. Channel belongs to a prepared notification."
       },
-      "NotificationListItem": {
+      "NotificationListItemResponse": {
         "required": [
           "notificationId",
           "type",
@@ -1393,7 +1400,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "description": "A prepared notification as a school administrator sees it (AC-027), without its text and address."
       },
       "NotificationStatus": {
         "enum": [
@@ -1428,7 +1436,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "description": "Delivery state. Sent means provider acceptance. No recipient address or body is returned."
       },
       "NotificationType": {
         "enum": [
@@ -1454,7 +1463,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "description": "Expected revision for archive or cancellation."
       },
       "TemplateResponse": {
         "required": [
@@ -1505,7 +1515,8 @@
             "type": "string",
             "default": "All"
           }
-        }
+        },
+        "description": "School-owned template and its current revision."
       },
       "TemplateStatus": {
         "enum": [
@@ -1535,7 +1546,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "description": "Update content with optimistic concurrency."
       }
     },
     "securitySchemes": {

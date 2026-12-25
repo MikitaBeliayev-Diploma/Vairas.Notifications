@@ -6,9 +6,11 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vairas.Notifications.Business/Vairas.Notifications.Business.csproj" />
-    <ProjectReference Include="../Vairas.Notifications.Persistance/Vairas.Notifications.Persistance.csproj" />
+    <ProjectReference Include="../Vairas.Notifications.Persistence/Vairas.Notifications.Persistence.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" /><PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.4" />
     <PackageReference Include="MimeKit" Version="4.17.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.20.1" />

@@ -11,6 +11,493 @@
     }
   ],
   "paths": {
+    "/internal/v1/identities/{identityId}/verified-email": {
+      "get": {
+        "tags": [
+          "VerifiedEmail"
+        ],
+        "summary": "Read a short-lived verified-login-email decision for an authorized Notifications workload.",
+        "operationId": "getVerifiedNotificationEmail",
+        "parameters": [
+          {
+            "name": "identityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifiedEmailResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifiedEmailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workloadOAuth": [
+              "identity.contact.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/connect/token": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Obtain a scoped workload token for an allowlisted service client.",
+        "description": "Internal client_credentials or explicitly enabled RFC 8693 ReadPreviewV1 exchange. Exchange requires subject_token/access-token type, one configured resource, school_id and a subset of read/preview scopes. Only chat-backend -> MCP -> owner is permitted; ConfirmedLessonActionsV1 additionally requires its separate enable switch and exact lesson_action binding; its second hop targets Scheduling only. No refresh token grant. Exchange success additionally returns issued_token_type. Never publish this endpoint through Gateway.",
+        "operationId": "acquireUserManagementWorkloadToken",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject_token": {
+                    "type": "string"
+                  },
+                  "subject_token_type": {
+                    "type": "string"
+                  },
+                  "requested_token_type": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "type": "string"
+                  },
+                  "lesson_action": {
+                    "type": "string"
+                  },
+                  "school_id": {
+                    "type": "string"
+                  },
+                  "grant_type": {
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "type": "string"
+                  },
+                  "client_secret": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkloadTokenResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkloadTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [ ]
+      }
+    },
+    "/internal/v1/sessions/validate": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Validate current Authentication admission for an exact identity/session pair.",
+        "operationId": "validateUserManagementSession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionValidationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionValidationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionValidationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionValidationResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionValidationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workloadOAuth": [
+              "identity.validate"
+            ]
+          }
+        ]
+      }
+    },
+    "/.well-known/openid-configuration": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Return the issuer metadata required by JWT resource servers.",
+        "operationId": "getIssuerDiscovery",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [ ]
+      }
+    },
+    "/.well-known/jwks.json": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Return current and previous public RSA signing keys.",
+        "operationId": "getSigningKeys",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Non-disclosing error; preserve code and correlationId.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [ ]
+      }
+    },
     "/api/v1/auth/registrations": {
       "post": {
         "tags": [
@@ -241,12 +728,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenPair"
+                  "$ref": "#/components/schemas/TokenPairResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenPair"
+                  "$ref": "#/components/schemas/TokenPairResponse"
                 }
               }
             }
@@ -378,12 +865,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenPair"
+                  "$ref": "#/components/schemas/TokenPairResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenPair"
+                  "$ref": "#/components/schemas/TokenPairResponse"
                 }
               }
             }
@@ -790,12 +1277,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OidcRedirect"
+                  "$ref": "#/components/schemas/OidcRedirectResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OidcRedirect"
+                  "$ref": "#/components/schemas/OidcRedirectResponse"
                 }
               }
             }
@@ -928,12 +1415,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenPair"
+                  "$ref": "#/components/schemas/TokenPairResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenPair"
+                  "$ref": "#/components/schemas/TokenPairResponse"
                 }
               }
             }
@@ -1066,12 +1553,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionRevocation"
+                  "$ref": "#/components/schemas/SessionRevocationResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionRevocation"
+                  "$ref": "#/components/schemas/SessionRevocationResponse"
                 }
               }
             }
@@ -1113,493 +1600,6 @@
           }
         ]
       }
-    },
-    "/connect/token": {
-      "post": {
-        "tags": [
-          "Identity"
-        ],
-        "summary": "Obtain a scoped workload token for an allowlisted service client.",
-        "description": "Internal client_credentials or explicitly enabled RFC 8693 ReadPreviewV1 exchange. Exchange requires subject_token/access-token type, one configured resource, school_id and a subset of read/preview scopes. Only chat-backend -> MCP -> owner is permitted; ConfirmedLessonActionsV1 additionally requires its separate enable switch and exact lesson_action binding; its second hop targets Scheduling only. No refresh token grant. Exchange success additionally returns issued_token_type. Never publish this endpoint through Gateway.",
-        "operationId": "acquireUserManagementWorkloadToken",
-        "requestBody": {
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "subject_token": {
-                    "type": "string"
-                  },
-                  "subject_token_type": {
-                    "type": "string"
-                  },
-                  "requested_token_type": {
-                    "type": "string"
-                  },
-                  "resource": {
-                    "type": "string"
-                  },
-                  "lesson_action": {
-                    "type": "string"
-                  },
-                  "school_id": {
-                    "type": "string"
-                  },
-                  "grant_type": {
-                    "type": "string"
-                  },
-                  "client_id": {
-                    "type": "string"
-                  },
-                  "client_secret": {
-                    "type": "string"
-                  },
-                  "scope": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkloadTokenResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkloadTokenResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [ ]
-      }
-    },
-    "/internal/v1/sessions/validate": {
-      "post": {
-        "tags": [
-          "Identity"
-        ],
-        "summary": "Validate current Authentication admission for an exact identity/session pair.",
-        "operationId": "validateUserManagementSession",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SessionValidationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SessionValidationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SessionValidationRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionValidationResult"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionValidationResult"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "workloadOAuth": [
-              "identity.validate"
-            ]
-          }
-        ]
-      }
-    },
-    "/.well-known/openid-configuration": {
-      "get": {
-        "tags": [
-          "Identity"
-        ],
-        "summary": "Return the issuer metadata required by JWT resource servers.",
-        "operationId": "getIssuerDiscovery",
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "500": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [ ]
-      }
-    },
-    "/.well-known/jwks.json": {
-      "get": {
-        "tags": [
-          "Identity"
-        ],
-        "summary": "Return current and previous public RSA signing keys.",
-        "operationId": "getSigningKeys",
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "500": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [ ]
-      }
-    },
-    "/internal/v1/identities/{identityId}/verified-email": {
-      "get": {
-        "tags": [
-          "VerifiedEmail"
-        ],
-        "summary": "Read a short-lived verified-login-email decision for an authorized Notifications workload.",
-        "operationId": "getVerifiedNotificationEmail",
-        "parameters": [
-          {
-            "name": "identityId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VerifiedEmailResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VerifiedEmailResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Non-disclosing error; preserve code and correlationId.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "workloadOAuth": [
-              "identity.contact.read"
-            ]
-          }
-        ]
-      }
     }
   },
   "components": {
@@ -1611,7 +1611,8 @@
             "type": "string",
             "default": "Request accepted."
           }
-        }
+        },
+        "description": "A deliberately non-disclosing acknowledgment."
       },
       "AuthProblem": {
         "required": [
@@ -1654,7 +1655,8 @@
             ],
             "writeOnly": true
           }
-        }
+        },
+        "description": "Consume an emailed challenge; ResetPassword requires NewPassword."
       },
       "ChallengeRequest": {
         "required": [
@@ -1669,7 +1671,8 @@
           "purpose": {
             "type": "string"
           }
-        }
+        },
+        "description": "Request a verification or password-reset email."
       },
       "CredentialsRequest": {
         "required": [
@@ -1685,7 +1688,8 @@
             "type": "string",
             "writeOnly": true
           }
-        }
+        },
+        "description": "Local credentials for registration or login."
       },
       "OidcCallbackRequest": {
         "required": [
@@ -1702,9 +1706,10 @@
             "type": "string",
             "writeOnly": true
           }
-        }
+        },
+        "description": "Complete a browser-correlated OIDC authorization-code transaction."
       },
-      "OidcRedirect": {
+      "OidcRedirectResponse": {
         "required": [
           "authorizationUrl"
         ],
@@ -1713,7 +1718,8 @@
           "authorizationUrl": {
             "type": "string"
           }
-        }
+        },
+        "description": "An external authorization URL; the browser must retain the correlation cookie."
       },
       "OidcStartRequest": {
         "required": [
@@ -1732,7 +1738,8 @@
           "purpose": {
             "type": "string"
           }
-        }
+        },
+        "description": "Start a configured external login or explicit account link."
       },
       "ProblemDetails": {
         "type": "object",
@@ -1782,9 +1789,10 @@
             "type": "string",
             "writeOnly": true
           }
-        }
+        },
+        "description": "A request authenticated by a one-use opaque refresh credential."
       },
-      "SessionRevocation": {
+      "SessionRevocationResponse": {
         "required": [
           "sessionId"
         ],
@@ -1794,7 +1802,8 @@
             "type": "string",
             "format": "uuid"
           }
-        }
+        },
+        "description": "The session affected by a completed revocation."
       },
       "SessionValidationRequest": {
         "required": [
@@ -1811,9 +1820,10 @@
             "type": "string",
             "format": "uuid"
           }
-        }
+        },
+        "description": "Exact identity/session pair to validate."
       },
-      "SessionValidationResult": {
+      "SessionValidationResponse": {
         "required": [
           "active",
           "identityId",
@@ -1837,9 +1847,10 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "description": "Authoritative Authentication admission, not school authorization."
       },
-      "TokenPair": {
+      "TokenPairResponse": {
         "required": [
           "accessToken",
           "refreshToken",
@@ -1875,7 +1886,8 @@
             "type": "string",
             "format": "uuid"
           }
-        }
+        },
+        "description": "User access and single-use refresh credentials."
       },
       "VerifiedEmailResponse": {
         "required": [
@@ -1907,7 +1919,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "description": "Only Authentication's verified login address is eligible; this is not a profile-email assertion."
       },
       "WorkloadTokenResponse": {
         "required": [
@@ -1942,7 +1955,7 @@
             ]
           }
         },
-        "description": "OAuth2 client-credentials result, using the standard field names."
+        "description": "OAuth 2.0 token response, using the standard field names. A token exchange also names the issued token type."
       }
     },
     "securitySchemes": {
@@ -1967,13 +1980,13 @@
   },
   "tags": [
     {
-      "name": "Authentication"
+      "name": "VerifiedEmail"
     },
     {
       "name": "Identity"
     },
     {
-      "name": "VerifiedEmail"
+      "name": "Authentication"
     }
   ]
 }

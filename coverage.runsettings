@@ -4,7 +4,7 @@
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
           <Format>cobertura</Format>
-          <!-- Every assembly of this service (API, Business, Domain, Persistance); sibling services and packages are not measured here. -->
+          <!-- Every assembly of this service (API, Business, Domain, Persistence); sibling services and packages are not measured here. -->
           <Include>[Vairas.Notifications*]*</Include>
           <Exclude>[*Tests]*</Exclude>
           <SkipAutoProps>true</SkipAutoProps>
