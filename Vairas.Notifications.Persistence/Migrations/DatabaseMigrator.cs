@@ -1,10 +1,9 @@
 namespace Vairas.Notifications.Persistence.Migrations;
 
-/// <summary>Explicit, transactional, checksummed SQL migrations. Never invoked by normal API startup.</summary>
+/// <summary>Explicit, transactional SQL migrations. Never invoked by normal API startup.</summary>
 public static class DatabaseMigrator
 {
     private const string ScriptExtension = ".sql";
-    private const string MigrationModified = "An applied migration was modified.";
 
     /// <summary>
     /// Takes the migration lock, so two migrators never run at once, and makes sure the schema and the history
@@ -16,7 +15,7 @@ public static class DatabaseMigrator
 
     /// <summary>
     /// Applies the scripts that are not in the history yet, in the order of their names, all in one transaction.
-    /// A script that was applied before must not have changed since.
+    /// A script is known by its name; the checksum of its text is kept in the history for reference only.
     /// </summary>
     public static async Task MigrateAsync(string connectionString, CancellationToken ct = default)
     {
@@ -31,18 +30,15 @@ public static class DatabaseMigrator
             .Order(StringComparer.Ordinal);
         foreach (var script in scripts)
         {
+            if (await IsAppliedAsync(connection, transaction, script, ct))
+            {
+                continue;
+            }
+
             var sql = await ReadAsync(assembly, script, ct);
             var checksum = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(sql)));
-            var applied = await FindChecksumAsync(connection, transaction, script, ct);
-            if (applied is null)
-            {
-                await ExecuteAsync(connection, transaction, sql, ct);
-                await RecordAsync(connection, transaction, script, checksum, ct);
-            }
-            else if (applied != checksum)
-            {
-                throw new InvalidOperationException(MigrationModified);
-            }
+            await ExecuteAsync(connection, transaction, sql, ct);
+            await RecordAsync(connection, transaction, script, checksum, ct);
         }
 
         await transaction.CommitAsync(ct);
@@ -55,7 +51,7 @@ public static class DatabaseMigrator
         return await reader.ReadToEndAsync(ct);
     }
 
-    private static async Task<string?> FindChecksumAsync(
+    private static async Task<bool> IsAppliedAsync(
         NpgsqlConnection connection,
         NpgsqlTransaction transaction,
         string script,
@@ -63,12 +59,12 @@ public static class DatabaseMigrator
     )
     {
         await using var command = new NpgsqlCommand(
-            "SELECT checksum FROM notifications.schema_history WHERE version=@version",
+            "SELECT EXISTS(SELECT 1 FROM notifications.schema_history WHERE version=@version)",
             connection,
             transaction
         );
         command.Parameters.AddWithValue("version", script);
-        return await command.ExecuteScalarAsync(ct) as string;
+        return (bool)(await command.ExecuteScalarAsync(ct))!;
     }
 
     private static async Task RecordAsync(
