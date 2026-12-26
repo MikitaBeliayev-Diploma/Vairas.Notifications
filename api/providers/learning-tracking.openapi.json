@@ -4402,7 +4402,7 @@
               "null",
               "string"
             ],
-            "description": "Authoritative invalidation time of the linked readiness decision, if any; a historical review\r\n    (DateTimeOffset? CorrectAssessmentRequest.ReviewedInvalidationAt) must echo exactly this value.",
+            "description": "Authoritative invalidation time of the linked readiness decision, if any; a historical review (reviewedInvalidationAt of a correction) must echo exactly this value.",
             "format": "date-time"
           },
           "reviewedInvalidationAt": {
@@ -6455,7 +6455,7 @@
             "format": "int32"
           }
         },
-        "description": "Derived current progress. Percent is null when the configured total is not applicable.\r\nProgramVersionId and ProgramVersion name the requirement version the figures were calculated against (AC-034, AC-056, AC-059)."
+        "description": "Derived current progress. Percent is null when the configured total is not applicable. ProgramVersionId and ProgramVersion name the requirement version the figures were calculated against (AC-034, AC-056, AC-059)."
       },
       "ReadinessDecisionHistoryItem": {
         "required": [
@@ -6529,7 +6529,7 @@
             ]
           }
         },
-        "description": "One recorded readiness decision (AC-064/065), current or superseded: who decided what, when, why, on which\r\n    evaluation of which assessment definition, and whether and why it was later invalidated."
+        "description": "One recorded readiness decision (AC-064/065), current or superseded: who decided what, when, why, on which evaluation of which assessment definition, and whether and why it was later invalidated."
       },
       "ReadinessDecisionRequest": {
         "required": [
@@ -7293,7 +7293,7 @@
             "format": "date-time"
           }
         },
-        "description": "Minimal applicability answer for an additional lesson: whether the enrollment's pinned programme still has an outstanding\r\nconfirmed-minute requirement of that kind. No hours, records or identities are disclosed."
+        "description": "Minimal applicability answer for an additional lesson: whether the enrollment's pinned programme still has an outstanding confirmed-minute requirement of that kind. No hours, records or identities are disclosed."
       },
       "TrainingRequirementRequest": {
         "required": [
