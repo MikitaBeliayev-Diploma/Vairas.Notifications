@@ -374,7 +374,7 @@ public sealed class SixServiceTests
 
     private static SchedulingDbContext SchedulingDb(string owner)
     {
-        return new(SchedulingDatabase.UseScheduling(new DbContextOptionsBuilder<SchedulingDbContext>(), owner).Options);
+        return new(new DbContextOptionsBuilder<SchedulingDbContext>().UseNpgsql(owner).Options);
     }
 
     /// <summary>Writes a recorded and passed assessment of the student into the database of Learning Tracking.</summary>
