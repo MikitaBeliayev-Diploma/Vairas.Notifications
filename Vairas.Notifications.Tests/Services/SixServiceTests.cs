@@ -95,8 +95,8 @@ public sealed class SixServiceTests
             async (owner, roles) =>
             {
                 await using var db = new LearningDbContext(
-                    LearningDatabase
-                        .UseLearning(new DbContextOptionsBuilder<LearningDbContext>(), owner)
+                    new DbContextOptionsBuilder<LearningDbContext>()
+                        .UseNpgsql(owner)
                         .AddInterceptors(new MigrationRoleMapping(roles))
                         .Options
                 );
@@ -390,7 +390,7 @@ public sealed class SixServiceTests
     )
     {
         await using var db = new LearningDbContext(
-            LearningDatabase.UseLearning(new DbContextOptionsBuilder<LearningDbContext>(), owner).Options
+            new DbContextOptionsBuilder<LearningDbContext>().UseNpgsql(owner).Options
         );
         await db.Database.OpenConnectionAsync();
         await ((NpgsqlConnection)db.Database.GetDbConnection()).ReloadTypesAsync();
